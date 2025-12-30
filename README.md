@@ -1,46 +1,112 @@
-gmAI/
-├── core/
-│   ├── models.py          # Pydantic models (Email, ClassificationResult)
-│   ├── exceptions.py      # Custom exceptions
-│   └── config.py          # Settings management (pydantic-settings)
-│
-├── mail/
-│   ├── client.py          # MailClient class
-│   ├── auth/
-│   │   ├── base.py        # AuthStrategy ABC
-│   │   ├── imap.py        # ImapAuth
-│   │   └── oauth.py       # OAuth2Auth
-│   └── operations.py      # read_emails(), send_email()
-│
-├── processing/
-│   ├── cleaning.py        # Pure functions or CleaningPipeline
-│   ├── classification/
-│   │   ├── base.py        # Classifier ABC
-│   │   ├── rule_based.py  # RuleBasedClassifier
-│   │   ├── ai_based.py    # AIClassifier
-│   │   └── ensemble.py    # EnsembleClassifier
-│   └── pipeline.py        # Orchestrates clean → classify
-│
-├── llm/
-│   ├── providers/
-│   │   ├── base.py        # LLMProvider ABC
-│   │   ├── openai.py      # OpenAIProvider
-│   │   └── anthropic.py   # AnthropicProvider
-│   ├── prompts.py         # Prompt templates (Jinja2)
-│   └── utils.py           # Retry logic, rate limiting
-│
-├── observability/
-│   ├── logger.py          # Structured logging (structlog)
-│   └── metrics.py         # Prometheus/CloudWatch metrics
-│
-├── tests/
-│   ├── unit/
-│   ├── integration/
-│   └── fixtures/          # Sample emails, mock responses
-│
-├── scripts/
-│   ├── process_inbox.py   # CLI entry point
-│   └── backfill.py        # Batch processing
-│
-├── pyproject.toml         # Poetry/uv dependencies
-└── README.md
+# gmAI
+
+gmAI is a local-first email intelligence system that converts noisy inboxes into a single, actionable daily briefing.
+
+It is designed for correctness, determinism, and trust — not dashboards, notifications, or AI hype.
+
+---
+
+## Problem
+
+Modern inboxes are not overwhelmed by volume — they are overwhelmed by ambiguity.
+
+Important signals (actions, deadlines, financial events) are buried inside:
+- automated notifications
+- newsletters
+- transactional emails
+- human-written messages
+
+Most tools either:
+- show everything, or
+- rely entirely on probabilistic AI decisions
+
+gmAI takes a different approach.
+
+![img.png](img.png)
+
+---
+
+## Design Philosophy
+
+gmAI is built on a few core principles:
+
+- **Deterministic first, probabilistic last**  
+  Obvious patterns are handled with rules. AI is used only where judgment is required.
+
+- **Local-first by default**  
+  Email parsing and classification run locally. No inbox data is sent to third-party services by default.
+
+- **One calm output**  
+  The system produces exactly one daily briefing. No dashboards. No notifications.
+
+- **Trust over autonomy**  
+  The system is designed to surface decisions clearly before taking actions.
+
+---
+
+Each stage transforms the email into a more structured and reliable representation.
+
+---
+
+## Core Components
+
+### Mail Layer
+- IMAP-based Gmail client
+- Explicit connection lifecycle
+- RFC-compliant header and body parsing
+
+### Cleaning Pipeline
+- MIME decoding
+- HTML stripping
+- Noise reduction
+- Link extraction
+- Semantic trimming
+
+### Classification Engine
+- Rule-based classifiers for high-confidence cases
+- LLM-based classifier for ambiguous intent
+- Confidence scoring to prevent unsafe decisions
+
+### LLM Abstraction
+- Provider-agnostic interface
+- Local models supported via Ollama
+- Strict output contracts
+
+### Briefing Generator
+- Priority-ordered sections
+- Collapsed noise
+- Plain-text first (email-client safe)
+
+---
+
+## Why This Project Is Different
+
+gmAI is not a demo of an LLM.
+
+It is an exploration of how **real AI systems should be built**:
+- hybrid (rules + models)
+- deterministic where possible
+- explainable by design
+- safe to extend toward execution
+
+Most AI projects stop at “insights”.
+gmAI is designed to eventually support **verified actions**.
+
+---
+
+## Project Status
+
+gmAI is currently a personal system under active development.
+
+Focus areas:
+- improving classification confidence
+- refining daily briefing ergonomics
+- building toward safe, opt-in automation
+
+This repository reflects production-oriented design decisions rather than a polished product.
+
+---
+
+## Disclaimer
+
+This project is not affiliated with Google, OpenAI, or Gmail.
