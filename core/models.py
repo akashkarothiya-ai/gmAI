@@ -43,8 +43,13 @@ class ClassificationResult(BaseModel):
     email_id: str
     category: str
     subject: str
-    confidence: float = Field(ge=0.0, le=1.0)  # TODO: Add validation (0 to 1)
+    confidence: float = Field(ge=0.0, le=1.0)
     classifier_type: str
+    
+    # Feature 2: Enhanced briefing fields
+    extracted_date: Optional[str] = None  # Extracted deadline date (ISO format)
+    action_summary: Optional[str] = None  # Extracted action summary
+    urgency_score: float = 0.0  # Calculated urgency score (0.0 to 1.0)
 
     @field_validator('classifier_type')
     @classmethod
