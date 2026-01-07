@@ -44,7 +44,23 @@ gmAI is built on a few core principles:
 
 ---
 
-Each stage transforms the email into a more structured and reliable representation.
+## Architecture Overview
+
+![Email Processing System Architecture](docs/architecture_overview.png)
+
+The system follows a hybrid classification approach:
+- **Green path**: Rule-Based Classifier (fast, deterministic, high confidence)
+- **Pink path**: AI Classifier (flexible, handles edge cases)
+- **Yellow checks**: Confidence threshold validation
+
+### Data Flow
+
+![Data Processing Pipeline](docs/data_flow_pipeline.png)
+
+Each stage transforms the email into a more structured and reliable representation:
+- **Cleaning**: MIME decode → HTML strip → Extract links → Semantic trim
+- **Classification**: Rule matching (0.7-1.0 confidence) or AI fallback (0.3-0.9 confidence)
+- **Validation**: Threshold check ensures quality, downgrades to FYI when uncertain
 
 ---
 
