@@ -38,6 +38,21 @@ def run():
 
                 # Classify
                 result = classify_email(cleaned)
+                
+                # Feature 2: Enrich with metadata for enhanced briefing
+                from processing.generate import extract_deadline_date, extract_action_summary, calculate_urgency_score
+                
+                # Extract deadline date for DEADLINE category
+                if result.category == "DEADLINE":
+                    result.extracted_date = extract_deadline_date(email.subject, cleaned.cleaned_body)
+                
+                # Extract action summary for ACTION category
+                if result.category == "ACTION":
+                    result.action_summary = extract_action_summary(email.subject)
+                
+                # Calculate urgency score for all emails
+                result.urgency_score = calculate_urgency_score(result, cleaned.cleaned_body)
+                
                 results.append(result)
 
                 # Safe print with encoding handling
