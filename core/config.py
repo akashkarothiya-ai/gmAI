@@ -21,6 +21,7 @@ class Settings(BaseSettings):
 
     max_emails_to_fetch: int = 100
     days_to_fetch: int = 1
+    user_name: str = Field(default="", description="User's name for personalization (defaults to email username)")
 
     model_config = SettingsConfigDict(
         env_file=PROJECT_ROOT / ".env",

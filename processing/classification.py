@@ -77,7 +77,7 @@ def rule_based_classify(email: CleanedEmail) -> ClassificationResult | None:
         return ClassificationResult(
             email_id=email.original.id,
             category="IGNORE",
-            subject=subject,
+            subject=email.original.subject,  # Use original case
             confidence=1.0,
             classifier_type="rule_based"
         )
@@ -87,7 +87,7 @@ def rule_based_classify(email: CleanedEmail) -> ClassificationResult | None:
         return ClassificationResult(
             email_id=email.original.id,
             category="IGNORE",
-            subject=subject,
+            subject=email.original.subject,  # Use original case
             confidence=1.0,
             classifier_type="rule_based"
         )
@@ -97,7 +97,7 @@ def rule_based_classify(email: CleanedEmail) -> ClassificationResult | None:
         return ClassificationResult(
             email_id=email.original.id,
             category="TRANSACTION",
-            subject=subject,
+            subject=email.original.subject,  # Use original case
             confidence=0.95,
             classifier_type="rule_based"
         )
@@ -107,7 +107,7 @@ def rule_based_classify(email: CleanedEmail) -> ClassificationResult | None:
         return ClassificationResult(
             email_id=email.original.id,
             category="DEADLINE",
-            subject=subject,
+            subject=email.original.subject,  # Use original case
             confidence=0.9,
             classifier_type="rule_based"
         )
@@ -117,8 +117,8 @@ def rule_based_classify(email: CleanedEmail) -> ClassificationResult | None:
         return ClassificationResult(
             email_id=email.original.id,
             category="ACTION",
-            subject=subject,
-            confidence=0.85,
+            subject=email.original.subject,  # Use original case
+            confidence=0.95,
             classifier_type="rule_based"
         )
 
