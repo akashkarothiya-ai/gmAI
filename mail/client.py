@@ -95,6 +95,12 @@ class GmailClient:
             email_ids = messages[0].split()
             print(f"Found {len(email_ids)} emails")
 
+            # Limit emails based on config
+            max_emails = self.settings.max_emails_to_fetch
+            if len(email_ids) > max_emails:
+                email_ids = email_ids[-max_emails:]  # Get most recent emails
+                print(f"Limiting to {max_emails} most recent emails")
+
             # Fetch emails
             emails = []
             for email_id in email_ids:
@@ -103,7 +109,12 @@ class GmailClient:
                     if email_msg:
                         emails.append(email_msg)
                 except Exception as e:
-                    print(f"Error fetching email {email_id}: {str(e)}")
+                    # Safe error printing with encoding handling
+                    try:
+                        print(f"Error fetching email {email_id}: {str(e)}")
+                    except UnicodeEncodeError:
+                        error_msg = str(e).encode('ascii', 'replace').decode('ascii')
+                        print(f"Error fetching email {email_id}: {error_msg}")
                     continue
 
             return emails
@@ -145,7 +156,7 @@ class GmailClient:
         )
 
     def _decode_header(self, header: str) -> str:
-        """Decode MIME-encoded email header."""
+        """Decode MIME-encoded email header with proper Unicode handling."""
         if not header:
             return ""
 
@@ -155,9 +166,18 @@ class GmailClient:
         for part, encoding in decoded_parts:
             if isinstance(part, bytes):
                 try:
-                    decoded_str += part.decode(encoding or "utf-8", errors="ignore")
-                except (LookupError, AttributeError):
-                    decoded_str += part.decode("utf-8", errors="ignore")
+                    # Try specified encoding first
+                    if encoding:
+                        decoded_str += part.decode(encoding, errors="replace")
+                    else:
+                        # Try UTF-8, then fallback
+                        decoded_str += part.decode("utf-8", errors="replace")
+                except (LookupError, AttributeError, UnicodeDecodeError):
+                    # Fallback chain: utf-8 -> latin-1
+                    try:
+                        decoded_str += part.decode("utf-8", errors="replace")
+                    except UnicodeDecodeError:
+                        decoded_str += part.decode("latin-1", errors="replace")
             else:
                 decoded_str += part
 
@@ -188,14 +208,23 @@ class GmailClient:
         return body
 
     def _safe_decode(self, payload: bytes, charset: str) -> str:
-        """Safely decode email payload."""
+        """Safely decode email payload with proper Unicode handling."""
         if not payload:
             return ""
 
+        # Try the specified charset first
         try:
-            return payload.decode(charset or "utf-8")
+            if charset:
+                return payload.decode(charset, errors="replace")
+        except (UnicodeDecodeError, LookupError, AttributeError):
+            pass
+
+        # Fallback to UTF-8
+        try:
+            return payload.decode("utf-8", errors="replace")
         except (UnicodeDecodeError, LookupError):
-            return payload.decode("utf-8", errors="ignore")
+            # Last resort: decode with latin-1 (never fails)
+            return payload.decode("latin-1", errors="replace")
 
     def send_email(
             self,
@@ -215,7 +244,8 @@ class GmailClient:
             Exception: If sending fails
         """
         try:
-            msg = MIMEText(body)
+            # Ensure UTF-8 encoding for email body
+            msg = MIMEText(body, _charset="utf-8")
             msg["Subject"] = subject
             msg["From"] = self.email
             msg["To"] = to

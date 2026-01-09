@@ -40,7 +40,13 @@ def run():
                 result = classify_email(cleaned)
                 results.append(result)
 
-                print(f"  [{i}/{len(emails)}] {result.category:12} | {email.subject}")
+                # Safe print with encoding handling
+                try:
+                    print(f"  [{i}/{len(emails)}] {result.category:12} | {email.subject}")
+                except UnicodeEncodeError:
+                    # Fallback for Windows console encoding issues
+                    safe_subject = email.subject.encode('ascii', 'replace').decode('ascii')
+                    print(f"  [{i}/{len(emails)}] {result.category:12} | {safe_subject}")
 
             except Exception as e:
                 print(f"Error processing email {email.id}: {str(e)}")
@@ -51,7 +57,15 @@ def run():
 
         # Build briefing
         print("\n Building briefing...")
-        briefing_body = build_briefing(grouped, user_name="Akash")
+        # Get user name from config or extract from email
+        if settings.user_name:
+            user_name = settings.user_name
+        else:
+            # Extract user name from email (first part before @)
+            email_username = settings.gmail_email.split("@")[0]
+            # Handle common patterns: yaswanth169choudary -> Yaswanth
+            user_name = email_username.split(".")[0].split("169")[0].capitalize()
+        briefing_body = build_briefing(grouped, user_name=user_name)
 
         # Send briefing email
         print("Sending briefing email...")

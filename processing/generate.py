@@ -79,9 +79,9 @@ def build_briefing(
         lines.append("")
 
     # IGNORE
-    if "IGNORED" in grouped:
-        lines.append("IGNORED")
-        for result in grouped["IGNORED"]:
+    if "IGNORE" in grouped:
+        lines.append("🚫 IGNORED")
+        for result in grouped["IGNORE"]:
             lines.append(f"  📄 {result.subject}")
         lines.append("")
 
